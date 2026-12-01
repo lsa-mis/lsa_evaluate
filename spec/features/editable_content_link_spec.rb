@@ -3,10 +3,6 @@
 require 'rails_helper'
 
 RSpec.describe 'EditableContent', type: :system do
-  before do
-    driven_by(:selenium_chrome_headless)
-  end
-
   let!(:instructions) do
     create(:editable_content, page: 'home', section: 'instructions')
   end
