@@ -17,7 +17,6 @@ RSpec.describe 'Users Dashboard', type: :system do
 
   context 'when logged in as axis mundi user' do
     before do
-      driven_by(:selenium_chrome_headless)
       login_as axis_mundi_user
       visit users_dashboard_index_path
     end
@@ -111,7 +110,6 @@ RSpec.describe 'Users Dashboard', type: :system do
 
   context 'when logged in as regular user' do
     before do
-      driven_by(:selenium_chrome_headless)
       sign_in regular_user
     end
 
@@ -129,10 +127,6 @@ RSpec.describe 'Users Dashboard', type: :system do
   end
 
   context 'when not logged in' do
-    before do
-      driven_by(:selenium_chrome_headless)
-    end
-
     it 'redirects to login page' do
       visit users_dashboard_index_path
       expect(page).to have_current_path(new_user_session_path, ignore_query: true)
