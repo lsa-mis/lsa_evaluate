@@ -100,18 +100,10 @@ RSpec.configure do |config|
       OmniAuth::FailureEndpoint.new(env).redirect_to_failure
     }
   end
+  # Browser driver selection is configured in spec/support/driver.rb
+  Capybara.default_max_wait_time = 5
 
-  # Configure Capybara for system tests
-  config.before(:each, type: :system) do
-    if ENV['SHOW_BROWSER'].present?
-      driven_by :selenium_chrome
-    else
-      driven_by :selenium_chrome_headless
-    end
-    Capybara.default_max_wait_time = 5
-  end
-
-  # Use rack_test driver for specific tests that need response headers
+  # Use rack_test for system tests that do not require JavaScript
   config.before(:each, type: :system, js: false) do
     driven_by :rack_test
   end
