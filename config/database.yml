@@ -2,7 +2,7 @@ default: &default
   adapter: mysql2
   encoding: utf8mb4
   collation: utf8mb4_unicode_ci
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  max_connections: <%= Integer(ENV.fetch("RAILS_MAX_THREADS", 5)) %>
   username: root
   password: <%= ENV['LOCAL_MYSQL_DATABASE_PASSWORD'] %>
   port: 3306
@@ -61,23 +61,29 @@ test:
 staging:
   primary:
     <<: *default
+    max_connections: <%= Integer(ENV.fetch("DB_POOL") { ENV.fetch("RAILS_MAX_THREADS", 5) }) %>
     url: <%= ENV["DATABASE_URL"] %>
   queue:
     <<: *default
+    max_connections: <%= Integer(ENV.fetch("QUEUE_DB_POOL", 5)) %>
     url: <%= ENV.fetch("QUEUE_DATABASE_URL") { ENV["DATABASE_URL"] } %>
     migrations_paths: db/queue_migrate
   cache:
     <<: *default
+    max_connections: <%= Integer(ENV.fetch("CACHE_DB_POOL", 5)) %>
     url: <%= ENV.fetch("CACHE_DATABASE_URL") { ENV["DATABASE_URL"] } %>
     migrations_paths: db/cache_migrate
   cable:
     <<: *default
+    max_connections: <%= Integer(ENV.fetch("CABLE_DB_POOL", 5)) %>
     url: <%= ENV.fetch("CABLE_DATABASE_URL") { ENV["DATABASE_URL"] } %>
     migrations_paths: db/cable_migrate
 
 production:
   primary:
     <<: *default
+    # config/puma_prod.rb allows 16 request threads per worker.
+    max_connections: <%= Integer(ENV.fetch("DB_POOL", 16)) %>
     database: evaluate_db_prod
     username: <%= Rails.application.credentials.dig(:mysql, :prod_user) %>
     password: <%= Rails.application.credentials.dig(:mysql, :prod_password) %>
@@ -85,6 +91,7 @@ production:
     sslca: <%= Rails.application.credentials.dig(:mysql, :prod_sslca) %>
   queue:
     <<: *default
+    max_connections: <%= Integer(ENV.fetch("QUEUE_DB_POOL", 5)) %>
     database: evaluate_db_prod_queue
     username: <%= Rails.application.credentials.dig(:mysql, :prod_user) %>
     password: <%= Rails.application.credentials.dig(:mysql, :prod_password) %>
@@ -93,6 +100,7 @@ production:
     migrations_paths: db/queue_migrate
   cache:
     <<: *default
+    max_connections: <%= Integer(ENV.fetch("CACHE_DB_POOL", 5)) %>
     database: evaluate_db_prod_cache
     username: <%= Rails.application.credentials.dig(:mysql, :prod_user) %>
     password: <%= Rails.application.credentials.dig(:mysql, :prod_password) %>
@@ -101,6 +109,7 @@ production:
     migrations_paths: db/cache_migrate
   cable:
     <<: *default
+    max_connections: <%= Integer(ENV.fetch("CABLE_DB_POOL", 5)) %>
     database: evaluate_db_prod_cable
     username: <%= Rails.application.credentials.dig(:mysql, :prod_user) %>
     password: <%= Rails.application.credentials.dig(:mysql, :prod_password) %>

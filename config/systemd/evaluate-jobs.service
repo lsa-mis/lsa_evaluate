@@ -1,0 +1,24 @@
+[Unit]
+Description=LSA Evaluate Solid Queue
+Wants=network-online.target
+After=network-online.target
+# Keep retrying through a database outage, with a delay between attempts.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=deployer
+WorkingDirectory=/home/deployer/apps/evaluate/current
+Environment=RAILS_ENV=production
+Environment=RAILS_LOG_TO_STDOUT=1
+Environment=BUNDLE_FROZEN=true
+Environment=PATH=/home/deployer/.asdf/shims:/home/deployer/.asdf/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/deployer/.asdf/shims/bundle exec bin/jobs
+Restart=always
+RestartSec=5s
+# Let the supervisor drain its children before systemd cleans up the group.
+KillMode=mixed
+TimeoutStopSec=60s
+
+[Install]
+WantedBy=multi-user.target
