@@ -51,6 +51,8 @@ Rails.application.configure do
 
   # Configure ActiveJob to run synchronously in test environment
   config.active_job.queue_adapter = :inline
+  # The deployment specs exercise Solid Queue explicitly, using the test queue database.
+  config.solid_queue.connects_to = { database: { writing: :queue } }
 
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr

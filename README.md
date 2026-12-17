@@ -18,7 +18,7 @@ In its initial implementation, LSA Evaluate will serve the University of Michiga
 - **Ruby Version:** 4.0.10
 - **Database:** MySQL 8 (primary + Solid Queue / Cache / Cable databases)
 - **Assets:** Propshaft + cssbundling-rails / jsbundling-rails (esbuild + Dart Sass)
-- **Jobs:** Solid Queue (via Puma plugin in production/staging)
+- **Jobs:** Solid Queue via a standalone `bin/jobs` service
 - **Cache / Cable:** Solid Cache and Solid Cable (no Redis)
 
 > Note: `lsa_tdx_feedback` still declares a Redis gem dependency, so `redis` may appear transitively in `Gemfile.lock`, but the application no longer uses Redis for jobs, cache, or Action Cable.
@@ -66,17 +66,14 @@ This application uses SendGrid for email delivery in the production environment.
    SENDGRID_API_KEY=your_sendgrid_api_key_here
    DOMAIN_NAME=yourdomain.com
    ```
-4. Solid Queue runs inside Puma in production/staging and processes `deliver_later` mailers asynchronously. Monitor jobs at `/jobs` (axis_mundi users).
+4. Solid Queue processes `deliver_later` mailers asynchronously. Axis mundi users can monitor jobs at `/jobs`.
 
 ## Production / Staging Ops Notes
 
-Before deploying:
-
-1. Install Ruby 4.0.10 via asdf on the host.
-2. Create MySQL databases: `evaluate_db_prod_queue`, `evaluate_db_prod_cache`, `evaluate_db_prod_cable` (and staging equivalents / `QUEUE_DATABASE_URL`, `CACHE_DATABASE_URL`, `CABLE_DATABASE_URL` if separate).
-3. Run `rails db:prepare` (or load `db/queue_schema.rb`, `db/cache_schema.rb`, `db/cable_schema.rb`) on those databases.
-4. Stop and remove Sidekiq/Redis once in-flight Sidekiq jobs are drained.
-5. Restart Puma after deploy — Solid Queue is enabled via the Puma plugin.
+Hatchbox manages the staging jobs process. Capistrano restarts the system-level
+`evaluate-jobs.service` on MiServer after publishing a production release.
+Before the first rollout, follow the [Solid Queue runbook](docs/solid_queue_deployment.md)
+for service setup, database checks, recovery tests and rollback.
 
 ## Protected Branches and Pre-Push Hook
 

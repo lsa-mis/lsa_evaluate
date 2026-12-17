@@ -82,6 +82,7 @@ namespace :deploy do
   before 'bundler:install', 'debug:print_ruby_version'
   before :starting,     :check_revision
   after  :finishing,    'puma:restart'
+  after  :finishing_rollback, 'puma:restart'
 end
 
 namespace :debug do
