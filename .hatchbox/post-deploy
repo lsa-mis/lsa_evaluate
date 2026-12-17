@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Evaluate staging has a single server. A missing Worker role is a deploy error.
+[[ "${WORKER:-}" == true ]] || {
+  echo 'The Evaluate staging server needs the Hatchbox Worker role' >&2
+  exit 1
+}
+cd "${DIR:?}/current"
+[[ "$(pwd -P)" == "$(realpath "${RELEASE_DIR:?}")" ]] || {
+  echo 'Hatchbox has not promoted the expected release' >&2
+  exit 1
+}
+systemctl --user is-active --quiet evaluate-staging-jobs.service
+exec timeout 150s bin/rails solid_queue:health

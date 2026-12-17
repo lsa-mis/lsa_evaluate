@@ -71,6 +71,8 @@ Rails.application.configure do
   config.cache_store = :solid_cache_store
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
+  config.solid_queue.supervisor_pidfile = Rails.root.join('tmp/pids/solid_queue.pid')
+  config.solid_queue.shutdown_timeout = 30.seconds
   config.active_job.queue_name_prefix = 'lsa_evaluate_staging'
 
   # Do not dump schema after migrations.
